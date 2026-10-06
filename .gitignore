@@ -1,0 +1,12 @@
+# PICO-8 / OS junk
+*.p8.rom
+*.p8d.txt
+*.bak
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+# local test carts and logs
+bk*.p8
+bk_*.txt
+*.log

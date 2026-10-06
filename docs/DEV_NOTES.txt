@@ -1,0 +1,206 @@
+ESCAPE FROM BARKOV  -  a silly Escape from Tarkov demake for PICO-8  (v0.3)
+=====================================================================================
+You are a good boy with a gun. Raid the district, loot crates and scav cats,
+eat your dog treats, and get to an extract before the timer runs out.
+
+FILES
+  barkov.p8           the cart (code, placeholder sprites, map, flags, sfx, label)
+  README_barkov.txt   this file
+  Documents\barkov_web\barkov.html   browser version (open it in any browser)
+
+RUN IT
+  1. Install PICO-8 first: run C:\Users\Xx_Da\Downloads\pico-8_0.2.7_setup.exe (it asks for admin).
+  2. Start PICO-8 and type:
+        cd barkov
+        load barkov
+        run
+     (type "folder" to open the carts folder in Explorer)
+  3. Esc switches between the game and the editors (code / sprites / map / sfx).
+     Ctrl+S saves, Ctrl+R reruns.
+
+CONTROLS
+  Gamepad / keyboard (PICO-8 defaults: arrows, Z = O button, X = X button)
+    Arrows ............ move (8 directions, slight inertia)
+    X (hold) .......... fire. While fire is held, your aim is locked so you can strafe.
+    O / Z (tap) ....... loot the crate next to you, otherwise reload
+    O / Z (hold) ...... sprint while moving (drains stamina; at 0 you're tired until it refills to 40)
+    O / Z hold still .. about 0.7 s = eat (dog food if you're missing 50+ HP, otherwise a treat)
+    Enter / P ......... pause menu -> "eat dog treat" / "eat dog food"
+  Mouse + keyboard (desktop PICO-8; the cart turns on PICO-8's mouse/keyboard "devkit" mode)
+    Move the mouse .... switches to mouse aim (crosshair follows the mouse)
+    Left click ........ fire          Press X again to go back to pad aim
+    WASD .............. move          Shift ... sprint
+    R reload   E loot crate   T eat treat   F eat dog food   H auto-eat
+  (WASD/Shift rely on an undocumented PICO-8 raw-key feature, stat(28); arrows always work.)
+
+GAME LOOP
+  Title -> The Doghouse (stash, buy/pick a gun, buy dog treats + dog food, sell valuables)
+        -> Raid -> "EXTRACTED! GOOD BOY!" or "KILLED IN ACTION / BAD DOG!"
+           (or "MISSING IN ACTION / LOST DOG..." if the timer runs out) -> Doghouse
+  - Raid lasts 10:00. Extracts unlock after 1:00 (config: cfg.raid_secs, cfg.unlock_secs).
+    Stand on a green extract tile for 3 s. The HUD shows the distance to the nearest
+    extract, and a dot points to it.
+  - Each raid you bring up to 2 dog treats + 1 dog food from your stash.
+  - Backpack: 10 slots and 20 kg. Loot reaches your stash ONLY if you extract.
+  - Die or run out of time and you lose the backpack and the gun you brought
+    (the PM pistol is always free). Quitting mid-raid also loses the gun, like Tarkov.
+  - The stash is saved with cartdata("dgil_barkov") and a save version number (slot 62).
+    A new save, or one from an older version, starts fresh with 3 treats + 1 dog food.
+    Values are clamped on load and save, so a broken save can't crash the game.
+  - Currency stays ROUBLES (Tarkov-faithful; the dog jokes are in the items instead).
+    Money is stored in hundreds internally (PICO-8 numbers max out at 32767).
+  - Enemies are SCAV CATS: grey cats in blue tracksuits with guns. They meow when they
+    spot you, hear your gunshots, chase you, shoot back, and drop loot.
+
+HEALING ITEMS
+                  heal   eat time      weight  slots  sell   doghouse price
+  dog treat       +20    10 frames      0 kg    1     200r   300r
+                         (1/3 s)
+  dog food        +60    60 frames      3 kg    2     500r   800r
+                         (2 s)
+  While eating you move at half speed and can't sprint or shoot (crumbs fly).
+  Treat: "NOM NOM! +20 HP" plus a bark.   Dog food: "+60 HP DOG FOOD" plus a bark.
+  You find both in crates and on dead scav cats. Edit the items table in -- loot to retune them.
+
+LOOT
+  ammo (used on pickup: +2 mags), dog treat, dog food, roubles (1,000r), bitcoin (4,000r),
+  GPU (8,000r, 4 kg, 2 slots), golden bone (6,000r, 1 kg). Sell valuables in the Doghouse.
+
+SPRITE MAP  (redraw these in the sprite editor; keep the same slot numbers)
+  Characters / FX (side view, facing right; the code flips them to face left)
+     1, 2   the dog (player) walk frames, holding a pistol
+     3, 4   scav cat walk frames
+     5      bullet (keep it tiny and centred; yellow (10) is tinted red for cat bullets)
+     6      crosshair
+     7      dead scav cat
+  Item icons
+    16 ammo box   17 dog treat   18 roubles   19 bitcoin   20 GPU
+    21 dog food (bowl)   22 golden bone
+  Map tiles (flags are the 8 little buttons under the sprite in the sprite editor)
+    32 grass             (no flags)
+    33 asphalt           (no flags)
+    34 building floor    (no flags)
+    35 wall              flags 0,1
+    36 fence             flag 0      (blocks walking, bullets and sight pass through)
+    37 crate (lootable)  flags 0,1,2
+    38 opened crate      flags 0,1   (the code swaps 37 -> 38 when you loot it)
+    39 extract zone      flag 3
+    40 tree              flags 0,1
+    41 road line         (no flags)
+    42 SCAV CAT SPAWN marker - becomes the tile to its RIGHT when the raid starts
+                               (or LEFT, or grass, if the right one is solid)
+    43 DOG SPAWN marker      - same; place several and one is picked at random
+    44 car wreck         flags 0,1
+  Flag meanings
+    flag 0 = solid (blocks walking)          flag 1 = blocks bullets and line of sight
+    flag 2 = lootable container              flag 3 = extraction zone
+  Any new tile you draw works with the code as long as you set these flags.
+  The title screen draws sprite 1/2 scaled up 4x, so your dog shows up there automatically.
+
+THE MAP
+  The raid map is the top-left 96x32 tiles of the PICO-8 map (map editor).
+  Starter layout: 8 buildings, roads, fences, cars, trees, 30 crates, 19 scav cat spawns,
+  3 dog spawns, and 3 extracts (west road, east road, north road).
+  The code reads spawns and extracts from the map each raid. To make the map bigger, change
+  mw / mh in -- config (max 128x32 without using shared memory).
+
+IMPORTING YOUR OWN ART
+  1. Draw a 128x128 PNG using only the 16 PICO-8 colours (Aseprite on this PC already has
+     a PICO-8 palette). Each 8x8 cell is one sprite: sprite n is at
+     x = (n % 16) * 8, y = floor(n / 16) * 8. So row 0 = sprites 0-15 (dog, cats, fx),
+     row 1 = 16-31 (items), row 2 = 32-47 (map tiles).
+  2. Easiest: start from the placeholders. In PICO-8:  load barkov   then   export sheet.png
+     This writes carts\barkov\sheet.png. Draw over it, keeping everything in the same cells.
+  3. Back in PICO-8:   load barkov    then    import sheet.png    then  Ctrl+S
+     This replaces the whole sprite sheet. Leave sprite 0 empty (it's "nothing" on the map).
+     Colours that aren't exact get snapped to the nearest PICO-8 colour.
+  4. Flags stay on their slot numbers, so as long as tiles stay in the same cells they keep working.
+
+HOW THE CODE IS ORGANIZED
+  Open the code editor (Esc, then the first tab). Each system has a header line like
+  "-------- player" plus a comment saying what it does. Use Ctrl+F to jump to a section.
+
+  -- config     ALL the tuning numbers in one table called cfg (raid length, speeds, bag size,
+                cat hp/damage/sight, caps). Change a number, press Ctrl+R, play.
+                Also: sprite numbers (spr_dog...), tile numbers, flag numbers, the snd table
+                of sound effects, and the 4 sound channels (gun, cat, hit, ui).
+  -- weapons    the guns table. One row per gun; copy a row to add a gun.
+  -- loot       the items table (one row per item, the row number is its id), loot_odds,
+                roll_loot, spawn_drop, bag_total, bag_has_room, pick_up,
+                start_eating, auto_eat.
+  -- save       load_stash / save_stash. cartdata layout, version check, clamp_int.
+  -- map        solid (is this pixel blocked?), box_blocked, move_actor (walk + slide on
+                walls), dist, line_of_sight, floor_for_marker, load_map (reads spawn markers
+                and extracts from the map), extracts_open.
+  -- player     new_raid (sets up the dog and the raid), start_reload, use_button,
+                update_player (8 numbered steps: input, o button, eating, stamina, movement,
+                aim, shooting, extraction), hurt_player.
+  -- bullets    fire_bullet, update_bullets, particles (blood, sparks, crumbs), screen shake.
+  -- cats       add_cat, update_cats (patrol -> chase -> give up), hurt_cat.
+  -- hud        pr (shadowed text), say (pop-up message), time_text, bar, draw_hud.
+  -- raid       update_raid (calls everything in order), draw_raid, end_raid.
+  -- screens    title, doghouse menu, and the extracted / dead screen.
+  -- main loop  _init, _update, _draw. A "mode" string picks which screen runs:
+                "title", "doghouse", "raid", "extracted", "dead".
+
+  The player is one table called player (player.x, player.hp, player.mag ...).
+  Lists: cats, bullets, drops, particles, bodies, bag, exits.
+  About 5,230 of 8,192 tokens are used, so roughly 2,950 are left for new features.
+
+PICO-8 LUA BASICS (cheat sheet)
+  -- comment                  anything after -- is ignored (comments cost no tokens)
+  x=5   name="rex"            variables; no "var" needed. local x=5 = only inside this function
+  a,b=1,2                     set two at once
+  if hp<=0 then ... elseif ... else ... end
+  for i=1,10 do ... end       counts 1..10.  for i=10,1,-1 do  counts down
+  for c in all(cats) do ... end    every item in a list
+  while x>0 do ... end
+  function heal(n) ... return n end
+  t={}  t={1,2,3}  t[1]       lists start at 1 (not 0).  #t = how many items
+  p={x=10,y=20}  p.x          tables with names ("fields")
+  add(t,v)  del(t,v)  deli(t,i)  count(t,v)    add / remove / count items
+  ~=   means "not equal".   ==  means "equal".   and  or  not
+  "hp "..n                    .. joins text
+  flr(x) round down  rnd(n) random 0..n  mid(a,x,b) clamp  min max abs sqrt
+  sin(a) cos(a) atan2(dx,dy)  angles are 0..1 (a full turn), not degrees.
+                              note: pico-8's sin is upside down (y grows downward)
+  btn(b) held?  btnp(b) just pressed?   b: 0 left 1 right 2 up 3 down 4 O 5 X
+  spr(n,x,y) draw sprite   map() draw map   print(text,x,y,colour)   cls() clear
+  mget(tx,ty) / mset(tx,ty,n)   read / change a map tile
+  fget(n,flag)                  is flag (0-7) ticked on sprite n?
+  sfx(n,channel)                play sound effect n
+  peek/poke(addr,val)           read / write a byte of pico-8 memory (special settings)
+  cartdata(id) dget(i) dset(i,v)  64 saved numbers that survive restarts
+  Numbers are fixed point: -32768 to 32767.99. Big math overflows, which is why dist()
+  divides by 16 first and money is stored in hundreds.
+  Pico-8 runs _init() once, then _update() and _draw() 30 times a second.
+
+SFX SLOTS
+  0 pistol  1 hit  2 dog hurt  3 pickup  4 reload  5 extract  6 empty click  7 death
+  8 crate   9 shotgun  10 menu blip  11 meow (cat spots you)  12 rifle
+  13 bark (raid start, title, after eating)  14 crunch (eating)
+
+WHAT CHANGED IN v0.3 (bug fixes, same gameplay)
+  - The map now really resets each raid (crates refill, all 19 cats spawn). The gun's
+    reload function used to be called reload(), which replaced pico-8's own reload().
+  - Ending the raid can only happen once: extracting and dying on the same frame,
+    or dying to several bullets at once, no longer double-counts loot or flips the result.
+  - Holding X while starting a raid doesn't fire a shot; btnp no longer auto-repeats, so one
+    press can't skip through two menus.
+  - Shots fired while hugging a wall can't pass through it; bullets also check halfway
+    along each step.
+  - Caps: 60 bullets, 250 particles; screen shake max 8.
+  - Can't eat while reloading or reload/loot while eating. Clear messages for
+    "not hungry", "no dog treat!", "not enough roubles", "already owned", "sold for ...".
+  - Spawn markers next to a wall pick a walkable tile instead.
+  - Save has a version number, and every value is clamped (roubles 0-30000, items 0-99).
+  - Mouse aim ignores the cursor when it's right on the dog.
+
+NEXT STEPS (ideas)
+  1. Draw the real dog, cats, items and tiles; retune spawn markers in the map editor.
+  2. Dog moves: a dodge-roll "zoomies", a bark that stuns cats nearby, sniffing out loot.
+  3. Fog of war / flashlight cone (only draw cats that pass los()).
+  4. Armour (a dog vest, a helmet), ammo types, bleeding (fixed by a bandage or a lick).
+  5. In-raid inventory screen, then a trader in the Doghouse ("Mechanic" -> "Mechanicat"?).
+  6. Boss: a big tomcat "Killa-cat" with guards, plus PMC dogs from rival kennels.
+  7. More maps (reload() other map areas, or extra carts with load()); music for raid and Doghouse.
