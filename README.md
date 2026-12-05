@@ -69,3 +69,5 @@ Inspired by *Escape from Tarkov* (Battlestate Games). This is a fan parody and
 isn't affiliated with them. No cats were harmed. They're just scavs.
 
 Built by ElCrow (Dominic Gil) with AI assistance.
+
+See `LICENSE` for terms. The official PICO-8 HTML/JS export in `docs/` is redistributed under Lexaloffle's exported-cartridge terms.
