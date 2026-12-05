@@ -10,7 +10,7 @@ you lose everything in your backpack. Extract, and it's all yours.
 
 ## Play in your browser
 
-**[Play it here](https://YOUR-GITHUB-NAME.github.io/YOUR-REPO-NAME/)** (GitHub Pages; see below)
+**[Play it here](https://ELCrow-code.github.io/escape-from-barkov/)** (GitHub Pages; see below)
 
 Or download `docs/index.html` + `docs/barkov.js`, put them in the same folder,
 and open `index.html` in any browser.
@@ -67,3 +67,5 @@ then pick branch `main` and folder `/docs`. The game will be at
 Made by **Dominic Gil (ElCrow)**. Built with PICO-8 by Lexaloffle.
 Inspired by *Escape from Tarkov* (Battlestate Games). This is a fan parody and
 isn't affiliated with them. No cats were harmed. They're just scavs.
+
+Built by ElCrow (Dominic Gil) with AI assistance.
